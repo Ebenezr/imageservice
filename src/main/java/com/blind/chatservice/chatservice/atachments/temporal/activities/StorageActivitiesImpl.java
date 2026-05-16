@@ -1,7 +1,7 @@
 package com.blind.chatservice.chatservice.atachments.temporal.activities;
 
 
-import com.blind.chatservice.chatservice.atachments.processing.model.ProcessedImages;
+import com.blind.chatservice.chatservice.atachments.encryption.model.EncryptedFiles;
 import com.blind.chatservice.chatservice.atachments.storage.StorageService;
 import com.blind.chatservice.chatservice.atachments.storage.model.StoredFiles;
 import lombok.RequiredArgsConstructor;
@@ -17,11 +17,11 @@ public class StorageActivitiesImpl
 
     @Override
     public StoredFiles store(
-            ProcessedImages images
+            EncryptedFiles files
     ) {
 
         return storageService.store(
-                images
+                files
         );
     }
 }

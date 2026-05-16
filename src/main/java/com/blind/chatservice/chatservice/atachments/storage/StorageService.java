@@ -1,7 +1,7 @@
 package com.blind.chatservice.chatservice.atachments.storage;
 
 
-import com.blind.chatservice.chatservice.atachments.processing.model.ProcessedImages;
+import com.blind.chatservice.chatservice.atachments.encryption.model.EncryptedFiles;
 import com.blind.chatservice.chatservice.atachments.storage.model.StoredFiles;
 import io.minio.*;
 import jakarta.annotation.PostConstruct;
@@ -58,7 +58,7 @@ public class StorageService {
     }
 
     public StoredFiles store(
-            ProcessedImages images
+            EncryptedFiles images
     ) {
 
         try {
@@ -74,12 +74,12 @@ public class StorageService {
                             + ".jpg";
 
             uploadFile(
-                    images.thumbnailPath(),
+                    images.encryptedThumbnailPath(),
                     thumbKey
             );
 
             uploadFile(
-                    images.optimizedPath(),
+                    images.encryptedOptimizedPath(),
                     optimizedKey
             );
 

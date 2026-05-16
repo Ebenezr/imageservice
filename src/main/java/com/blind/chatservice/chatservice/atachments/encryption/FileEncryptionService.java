@@ -1,14 +1,15 @@
 package com.blind.chatservice.chatservice.atachments.encryption;
 
-
 import com.blind.chatservice.chatservice.atachments.encryption.model.EncryptedFiles;
+import com.blind.chatservice.chatservice.atachments.encryption.model.EncryptionMetadata;
+import com.blind.chatservice.chatservice.atachments.encryption.security.KeyManagementService;
 import com.blind.chatservice.chatservice.atachments.processing.model.ProcessedImages;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Cipher;
-import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import java.io.FileInputStream;
@@ -16,19 +17,25 @@ import java.io.FileOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.UUID;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class FileEncryptionService {
 
     private static final String ALGORITHM =
             "AES/GCM/NoPadding";
 
-    private static final int GCM_TAG_LENGTH = 128;
+    private static final int GCM_TAG_LENGTH =
+            128;
 
     @Value("${app.upload.encrypted-dir}")
     private String encryptedDir;
+
+    private final KeyManagementService
+            keyManagementService;
 
     public EncryptedFiles encrypt(
             ProcessedImages images
@@ -36,44 +43,69 @@ public class FileEncryptionService {
 
         try {
 
-            Path encryptedPath =
-                    Path.of(encryptedDir);
-
             Files.createDirectories(
-                    encryptedPath
+                    Path.of(encryptedDir)
             );
 
+            SecretKey dataKey =
+                    keyManagementService
+                            .generateDataKey();
+
+            byte[] iv = new byte[12];
+
+            new SecureRandom()
+                    .nextBytes(iv);
+
             String baseName =
-                    UUID.randomUUID().toString();
+                    UUID.randomUUID()
+                            .toString();
 
             Path encryptedThumb =
-                    encryptedPath.resolve(
-                            baseName + "-thumb.enc"
-                    );
+                    Path.of(encryptedDir)
+                            .resolve(
+                                    baseName
+                                            + "-thumb.enc"
+                            );
 
             Path encryptedOptimized =
-                    encryptedPath.resolve(
-                            baseName + "-optimized.enc"
-                    );
-
-            SecretKey key =
-                    generateKey();
+                    Path.of(encryptedDir)
+                            .resolve(
+                                    baseName
+                                            + "-optimized.enc"
+                            );
 
             encryptFile(
                     images.thumbnailPath(),
                     encryptedThumb,
-                    key
+                    dataKey,
+                    iv
             );
 
             encryptFile(
                     images.optimizedPath(),
                     encryptedOptimized,
-                    key
+                    dataKey,
+                    iv
             );
+
+            String encryptedDek =
+                    keyManagementService
+                            .encryptDataKey(
+                                    dataKey
+                            );
+
+            EncryptionMetadata metadata =
+                    new EncryptionMetadata(
+                            encryptedDek,
+                            Base64.getEncoder()
+                                    .encodeToString(iv),
+                            ALGORITHM
+                    );
 
             return new EncryptedFiles(
                     encryptedThumb.toString(),
-                    encryptedOptimized.toString()
+                    encryptedOptimized.toString(),
+                    metadata
             );
 
         } catch (Exception e) {
@@ -88,18 +120,14 @@ public class FileEncryptionService {
     private void encryptFile(
             String inputFile,
             Path outputFile,
-            SecretKey key
+            SecretKey key,
+            byte[] iv
     ) throws Exception {
 
-        byte[] iv = new byte[12];
-
-        SecureRandom random =
-                new SecureRandom();
-
-        random.nextBytes(iv);
-
         Cipher cipher =
-                Cipher.getInstance(ALGORITHM);
+                Cipher.getInstance(
+                        ALGORITHM
+                );
 
         cipher.init(
                 Cipher.ENCRYPT_MODE,
@@ -122,8 +150,6 @@ public class FileEncryptionService {
                         )
         ) {
 
-            fos.write(iv);
-
             byte[] inputBytes =
                     fis.readAllBytes();
 
@@ -137,16 +163,5 @@ public class FileEncryptionService {
                 "Encrypted file: {}",
                 outputFile
         );
-    }
-
-    private SecretKey generateKey()
-            throws Exception {
-
-        KeyGenerator generator =
-                KeyGenerator.getInstance("AES");
-
-        generator.init(256);
-
-        return generator.generateKey();
     }
 }

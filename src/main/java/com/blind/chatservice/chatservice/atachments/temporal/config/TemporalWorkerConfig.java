@@ -31,6 +31,9 @@ public class TemporalWorkerConfig {
     private final EncryptionActivitiesImpl
             encryptionActivities;
 
+    private final PersistenceActivitiesImpl
+            persistenceActivities;
+
     @PostConstruct
     public void startWorkers() {
 
@@ -53,7 +56,8 @@ public class TemporalWorkerConfig {
                 scanActivities,
                 processingActivities,
                 encryptionActivities,
-                storageActivities
+                storageActivities,
+                persistenceActivities
         );
 
         factory.start();

@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class AttachmentService {
@@ -27,10 +29,26 @@ public class AttachmentService {
         return fileUploadService
                 .saveTempFile(file)
                 .flatMap(path -> Mono.fromRunnable(() -> {
+                    
+
+                    String attachmentId =
+                            UUID.randomUUID()
+                                    .toString();
+
+                    AttachmentMetadata metadata =
+                            new AttachmentMetadata(
+                                    attachmentId,
+                                    file.filename(),
+                                    file.headers()
+                                            .getContentType()
+                                            .toString(),
+                                    file.headers()
+                                            .getContentLength()
+                            );
 
                     UploadRequest request =
                             new UploadRequest(
-                                    file.filename(),
+                                    metadata,
                                     path.toString()
                             );
 

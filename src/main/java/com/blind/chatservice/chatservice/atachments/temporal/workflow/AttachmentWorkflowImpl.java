@@ -1,0 +1,33 @@
+package com.blind.chatservice.chatservice.atachments.temporal.workflow;
+
+
+import com.blind.chatservice.chatservice.atachments.application.model.UploadRequest;
+import com.blind.chatservice.chatservice.atachments.temporal.activities.UploadActivities;
+import io.temporal.activity.ActivityOptions;
+import io.temporal.workflow.Workflow;
+
+import java.time.Duration;
+
+public class AttachmentWorkflowImpl
+        implements AttachmentWorkflow {
+
+    private final UploadActivities uploadActivities =
+            Workflow.newActivityStub(
+                    UploadActivities.class,
+                    ActivityOptions.newBuilder()
+                            .setStartToCloseTimeout(
+                                    Duration.ofMinutes(1)
+                            )
+                            .build()
+            );
+
+    @Override
+    public void process(
+            UploadRequest request
+    ) {
+
+        uploadActivities.validateTempFile(
+                request
+        );
+    }
+}

@@ -1,6 +1,7 @@
 package com.blind.chatservice.chatservice.atachments.temporal.config;
 
 
+import com.blind.chatservice.chatservice.atachments.temporal.activities.ScanActivitiesImpl;
 import com.blind.chatservice.chatservice.atachments.temporal.activities.UploadActivitiesImpl;
 import com.blind.chatservice.chatservice.atachments.temporal.workflow.AttachmentWorkflowImpl;
 import io.temporal.client.WorkflowClient;
@@ -18,6 +19,9 @@ public class TemporalWorkerConfig {
 
     private final UploadActivitiesImpl
             uploadActivities;
+
+    private final ScanActivitiesImpl
+            scanActivities;
 
     @PostConstruct
     public void startWorkers() {
@@ -37,7 +41,8 @@ public class TemporalWorkerConfig {
         );
 
         worker.registerActivitiesImplementations(
-                uploadActivities
+                uploadActivities,
+                scanActivities
         );
 
         factory.start();

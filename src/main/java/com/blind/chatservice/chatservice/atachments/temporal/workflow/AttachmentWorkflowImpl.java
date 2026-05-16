@@ -2,8 +2,10 @@ package com.blind.chatservice.chatservice.atachments.temporal.workflow;
 
 
 import com.blind.chatservice.chatservice.atachments.application.model.UploadRequest;
+import com.blind.chatservice.chatservice.atachments.processing.model.ProcessedImages;
 import com.blind.chatservice.chatservice.atachments.temporal.activities.ProcessingActivities;
 import com.blind.chatservice.chatservice.atachments.temporal.activities.ScanActivities;
+import com.blind.chatservice.chatservice.atachments.temporal.activities.StorageActivities;
 import com.blind.chatservice.chatservice.atachments.temporal.activities.UploadActivities;
 import io.temporal.activity.ActivityOptions;
 import io.temporal.workflow.Workflow;
@@ -44,6 +46,17 @@ public class AttachmentWorkflowImpl
                             .build()
             );
 
+    private final StorageActivities
+            storageActivities =
+            Workflow.newActivityStub(
+                    StorageActivities.class,
+                    ActivityOptions.newBuilder()
+                            .setStartToCloseTimeout(
+                                    Duration.ofMinutes(5)
+                            )
+                            .build()
+            );
+
     @Override
     public void process(
             UploadRequest request
@@ -57,8 +70,12 @@ public class AttachmentWorkflowImpl
                 request
         );
 
-        processingActivities.process(
+        ProcessedImages images = processingActivities.process(
                 request
+        );
+
+        storageActivities.store(
+                images
         );
     }
 }

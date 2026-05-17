@@ -9,6 +9,6 @@ import io.temporal.activity.ActivityInterface;
 public interface ProcessingActivities {
 
     ProcessedImages process(
-            UploadRequest request
+            String originalObjectKey
     );
 }

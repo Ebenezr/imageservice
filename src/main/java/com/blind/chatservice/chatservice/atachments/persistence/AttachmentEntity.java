@@ -34,4 +34,6 @@ public class AttachmentEntity {
     private AttachmentStatus status;
 
     private LocalDateTime createdAt;
+
+    private String originalObjectKey;
 }

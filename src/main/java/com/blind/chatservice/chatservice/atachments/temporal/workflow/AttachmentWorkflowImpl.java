@@ -6,7 +6,9 @@ import com.blind.chatservice.chatservice.atachments.domain.AttachmentStatus;
 import com.blind.chatservice.chatservice.atachments.encryption.model.EncryptedFiles;
 import com.blind.chatservice.chatservice.atachments.processing.model.ProcessedImages;
 import com.blind.chatservice.chatservice.atachments.storage.model.StoredFiles;
+import com.blind.chatservice.chatservice.atachments.temporal.TemporalQueues;
 import com.blind.chatservice.chatservice.atachments.temporal.activities.*;
+import com.blind.chatservice.chatservice.atachments.upload.model.UploadedOriginal;
 import io.temporal.activity.ActivityOptions;
 import io.temporal.workflow.Workflow;
 
@@ -35,13 +37,17 @@ public class AttachmentWorkflowImpl
                             .build()
             );
 
+
     private final ProcessingActivities
             processingActivities =
             Workflow.newActivityStub(
                     ProcessingActivities.class,
                     ActivityOptions.newBuilder()
+                            .setTaskQueue(
+                                    TemporalQueues.IMAGE_PROCESSING
+                            )
                             .setStartToCloseTimeout(
-                                    Duration.ofMinutes(5)
+                                    Duration.ofMinutes(10)
                             )
                             .build()
             );
@@ -78,7 +84,7 @@ public class AttachmentWorkflowImpl
                             .build()
             );
 
-    
+
 
     @Override
     public void process(
@@ -105,6 +111,11 @@ public class AttachmentWorkflowImpl
                 request
         );
 
+        UploadedOriginal original =
+                uploadActivities.uploadOriginal(
+                        request
+                );
+
         persistenceActivities.updateStatus(
                 attachmentId,
                 AttachmentStatus.PROCESSING
@@ -112,7 +123,7 @@ public class AttachmentWorkflowImpl
 
         ProcessedImages processed =
                 processingActivities.process(
-                        request
+                        original.objectKey()
                 );
 
         persistenceActivities.updateStatus(

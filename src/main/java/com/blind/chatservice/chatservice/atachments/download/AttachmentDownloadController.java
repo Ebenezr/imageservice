@@ -16,6 +16,38 @@ public class AttachmentDownloadController {
     private final AttachmentDownloadService
             downloadService;
 
+
+    @GetMapping(
+            value = "/{attachmentId}/thumbnail",
+            produces = "image/webp"
+    )
+    public Mono<ResponseEntity<InputStreamResource>>
+    thumbnail(
+            @PathVariable String attachmentId
+    ) {
+
+        return downloadService
+                .thumbnail(attachmentId)
+                .map(stream ->
+
+                        ResponseEntity.ok()
+                                .contentType(
+                                        MediaType.parseMediaType(
+                                                "image/webp"
+                                        )
+                                )
+                                .header(
+                                        "Cache-Control",
+                                        "public, max-age=31536000"
+                                )
+                                .body(
+                                        new InputStreamResource(
+                                                stream
+                                        )
+                                )
+                );
+    }
+
     @GetMapping("/{attachmentId}/download")
     public Mono<ResponseEntity<InputStreamResource>>
     download(
@@ -41,8 +73,7 @@ public class AttachmentDownloadController {
                     )
                     .contentType(
                             MediaType.parseMediaType(
-                                    result.attachment()
-                                            .getMimeType()
+                                    "image/webp"
                             )
                     )
                     .body(resource);

@@ -9,8 +9,10 @@ import io.temporal.worker.WorkerFactory;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 @Configuration
+@Profile("!processing")
 @RequiredArgsConstructor
 public class TemporalWorkerConfig {
 
@@ -22,8 +24,6 @@ public class TemporalWorkerConfig {
     private final ScanActivitiesImpl
             scanActivities;
 
-    private final ProcessingActivitiesImpl
-            processingActivities;
 
     private final StorageActivitiesImpl
             storageActivities;
@@ -54,7 +54,6 @@ public class TemporalWorkerConfig {
         worker.registerActivitiesImplementations(
                 uploadActivities,
                 scanActivities,
-                processingActivities,
                 encryptionActivities,
                 storageActivities,
                 persistenceActivities

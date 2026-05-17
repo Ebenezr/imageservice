@@ -66,20 +66,20 @@ public class StorageService {
             String thumbKey =
                     "thumbs/"
                             + UUID.randomUUID()
-                            + ".jpg";
+                            + ".webp";
 
             String optimizedKey =
                     "optimized/"
                             + UUID.randomUUID()
-                            + ".jpg";
+                            + ".webp";
 
             uploadFile(
-                    images.encryptedThumbnailPath(),
+                    images.encryptedThumbnailObjectKey(),
                     thumbKey
             );
 
             uploadFile(
-                    images.encryptedOptimizedPath(),
+                    images.encryptedOptimizedObjectKey(),
                     optimizedKey
             );
 

@@ -20,6 +20,11 @@ services:
       MYSQL_PWD: root
     ports:
       - "7233:7233"
+    healthcheck:
+      test: [ "CMD", "tctl", "--address", "temporal:7233", "cluster", "health" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   temporal-ui:
     image: temporalio/ui:2.21.3
@@ -47,3 +52,20 @@ services:
     container_name: clamav
     ports:
       - "3310:3310"
+
+    
+  image-processing-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.processing
+    container_name: image-processing-worker
+    depends_on:
+      temporal:
+            condition: service_healthy
+    environment:
+      MASTER_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef
+      TEMPORAL_CONNECTION_TARGET: temporal:7233
+      MINIO_URL: http://minio:9000
+      MINIO_USERNAME: admin
+      MINIO_PASSWORD: password
+      MINIO_BUCKET_ATTACHMENTS: attachments

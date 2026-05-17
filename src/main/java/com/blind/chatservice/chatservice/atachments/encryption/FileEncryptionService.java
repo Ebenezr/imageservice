@@ -4,6 +4,7 @@ import com.blind.chatservice.chatservice.atachments.encryption.model.EncryptedFi
 import com.blind.chatservice.chatservice.atachments.encryption.model.EncryptionMetadata;
 import com.blind.chatservice.chatservice.atachments.encryption.security.KeyManagementService;
 import com.blind.chatservice.chatservice.atachments.processing.model.ProcessedImages;
+import io.minio.MinioClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,11 +26,16 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class FileEncryptionService {
 
+    private final MinioClient minioClient;
+
     private static final String ALGORITHM =
             "AES/GCM/NoPadding";
 
     private static final int GCM_TAG_LENGTH =
             128;
+
+    @Value("${minio.bucket.attachments}")
+    private String bucket;
 
     @Value("${app.upload.encrypted-dir}")
     private String encryptedDir;
@@ -74,15 +80,25 @@ public class FileEncryptionService {
                                             + "-optimized.enc"
                             );
 
+            Path localThumbnail =
+                    downloadObject(
+                            images.thumbnailObjectKey()
+                    );
+
+            Path localOptimized =
+                    downloadObject(
+                            images.optimizedObjectKey()
+                    );
+
             encryptFile(
-                    images.thumbnailPath(),
+                    localThumbnail.toString(),
                     encryptedThumb,
                     dataKey,
                     iv
             );
 
             encryptFile(
-                    images.optimizedPath(),
+                    localOptimized.toString(),
                     encryptedOptimized,
                     dataKey,
                     iv
@@ -163,5 +179,37 @@ public class FileEncryptionService {
                 "Encrypted file: {}",
                 outputFile
         );
+    }
+
+
+    private Path downloadObject(
+            String objectKey
+    ) throws Exception {
+
+        Path tempFile =
+                Files.createTempFile(
+                        "encrypt-",
+                        ".webp"
+                );
+
+        try (
+                var stream =
+                        minioClient.getObject(
+                                io.minio.GetObjectArgs
+                                        .builder()
+                                        .bucket(bucket)
+                                        .object(objectKey)
+                                        .build()
+                        )
+        ) {
+
+            Files.copy(
+                    stream,
+                    tempFile,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            );
+        }
+
+        return tempFile;
     }
 }

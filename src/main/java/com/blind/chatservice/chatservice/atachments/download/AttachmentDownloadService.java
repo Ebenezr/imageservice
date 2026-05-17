@@ -120,4 +120,36 @@ public class AttachmentDownloadService {
             }
         });
     }
+
+
+    public Mono<InputStream> thumbnail(
+            String attachmentId
+    ) {
+
+        return attachmentRepository
+                .findByAttachmentId(
+                        attachmentId
+                )
+                .handle((attachment, sink) -> {
+
+                    try {
+
+                        sink.next(minioClient.getObject(
+                                GetObjectArgs.builder()
+                                        .bucket("attachments")
+                                        .object(
+                                                attachment.getThumbnailObjectKey()
+                                        )
+                                        .build()
+                        ));
+
+                    } catch (Exception e) {
+
+                        sink.error(new RuntimeException(
+                                "Thumbnail download failed",
+                                e
+                        ));
+                    }
+                });
+    }
 }

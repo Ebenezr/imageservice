@@ -1,8 +1,10 @@
 package com.blind.chatservice.chatservice.atachments.encryption.model;
 
 public record EncryptedFiles(
-        String encryptedThumbnailPath,
-        String encryptedOptimizedPath,
+        String encryptedThumbnailObjectKey,
+
+        String encryptedOptimizedObjectKey,
+
         EncryptionMetadata metadata
 ) {
 }

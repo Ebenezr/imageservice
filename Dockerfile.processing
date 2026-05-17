@@ -1,0 +1,11 @@
+FROM eclipse-temurin:21-jdk
+
+WORKDIR /app
+
+COPY target/chatservice-*.jar app.jar
+
+RUN apt-get update && \
+    apt-get install -y webp && \
+    apt-get clean
+
+ENTRYPOINT ["java", "-jar", "app.jar", "--spring.profiles.active=processing"]
